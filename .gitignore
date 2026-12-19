@@ -1,0 +1,32 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Frontend / Node
+node_modules/
+dist/
+.vite/
+
+# Local databases, logs and generated files
+*.db
+*.sqlite3
+*.log
+
+# ESP32 / PlatformIO
+.pio/
+build/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
