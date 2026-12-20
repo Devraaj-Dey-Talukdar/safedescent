@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Wearable3D from './components/Wearable3D.jsx';
 import './styles.css';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')).trim().replace(/\/$/, '');
 const POLL_MS = 2000;
 
 const BASE_DEMO_WORKERS = [
@@ -162,6 +162,11 @@ export default function App() {
   )).length;
 
   const loadLiveData = useCallback(async () => {
+    if (!API_BASE) {
+      setBackendStatus('UNCONFIGURED');
+      setError('Live telemetry is not connected to this hosted demo. Use Presentation Mode.');
+      return;
+    }
     try {
       const [healthResponse, telemetryResponse, incidentResponse] = await Promise.all([
         fetch(`${API_BASE}/health`),
@@ -187,6 +192,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!API_BASE) {
+      setBackendStatus('UNCONFIGURED');
+      return undefined;
+    }
     let mounted = true;
     fetch(`${API_BASE}/health`)
       .then((response) => {
@@ -385,7 +394,7 @@ export default function App() {
           )}
           <div className="sd-mode-switch" role="group" aria-label="Data mode">
             <button className={isDemo ? 'selected' : ''} onClick={() => { if (pendingIncidents.length === 0) { setMode('DEMO'); setError(''); } }} disabled={pendingIncidents.length > 0}>DEMO</button>
-            <button className={!isDemo ? 'selected' : ''} onClick={() => { if (pendingIncidents.length === 0) { setMode('LIVE'); setNotice(''); } }} disabled={pendingIncidents.length > 0}>LIVE DATA</button>
+            <button className={!isDemo ? 'selected' : ''} onClick={() => { if (API_BASE && pendingIncidents.length === 0) { setMode('LIVE'); setNotice(''); } }} disabled={!API_BASE || pendingIncidents.length > 0} title={!API_BASE ? 'Live API is not configured for this hosted demo' : undefined}>LIVE DATA</button>
           </div>
         </div>
       </header>
@@ -398,7 +407,7 @@ export default function App() {
         </div>
       </section>
 
-      {isDemo && <div className="sd-demo-ribbon">DEMONSTRATION DATA · SIMULATED READINGS</div>}
+      {isDemo && <div className="sd-demo-ribbon">DEMONSTRATION DATA · SIMULATED READINGS{!API_BASE ? ' · HOSTED DEMO RELEASE' : ''}</div>}
       {error && <div className="sd-message error" role="alert">{error}</div>}
       {notice && <div className="sd-message info" role="status">{notice}</div>}
 
