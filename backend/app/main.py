@@ -47,10 +47,12 @@ def receive_telemetry(payload: TelemetryPayload):
 
 
 @app.get("/api/telemetry/latest")
-def latest_telemetry(worker_id: str | None = None):
+def latest_telemetry(
+    worker_id: str | None = Query(default=None, min_length=1, max_length=64),
+):
     """Return the latest readings for all workers or one worker."""
     workers = list(_latest_by_worker.values())
-    if worker_id:
+    if worker_id is not None:
         workers = [item for item in workers if item["worker_id"] == worker_id]
     workers.sort(key=lambda item: item["timestamp"], reverse=True)
     return {
@@ -89,4 +91,3 @@ def acknowledge_incident(event_id: str):
     event["acknowledged"] = True
     event["acknowledged_at"] = datetime.now(timezone.utc).isoformat()
     return {"accepted": True, "data": event}
-
